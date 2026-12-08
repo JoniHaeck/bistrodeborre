@@ -13,21 +13,11 @@ export function Bezetting({ slots }: { slots: Slot[] }) {
             {slots
               .filter((s) => s.shiftNaam === naam)
               .map((s) => {
-                const pct = s.capaciteit > 0 ? Math.min(100, Math.round((s.bezet / s.capaciteit) * 100)) : 0;
                 const dicht = s.gesloten === "gesloten" || s.gesloten === "geblokkeerd";
                 return (
                   <li key={s.tijdslot} className="flex items-center gap-2 text-sm">
                     <span className="w-12 tabular-nums">{s.tijdslot}</span>
-                    <span
-                      role="img"
-                      aria-label={`${s.bezet} van ${s.capaciteit} personen`}
-                      className="h-3 flex-1 overflow-hidden rounded bg-neutral-200"
-                    >
-                      <span
-                        className={`block h-full ${pct >= 100 ? "bg-red-700" : pct >= 75 ? "bg-amber-500" : "bg-green-600"}`}
-                        style={{ width: `${pct}%` }}
-                      />
-                    </span>
+                    <BezettingBalk bezet={s.bezet} capaciteit={s.capaciteit} className="flex-1" />
                     <span className="w-14 text-right tabular-nums">
                       {s.bezet}/{s.capaciteit}
                     </span>
@@ -39,5 +29,27 @@ export function Bezetting({ slots }: { slots: Slot[] }) {
         </section>
       ))}
     </div>
+  );
+}
+
+/** Percentage bezet, afgerond en begrensd op 100. */
+export function bezettingsPct(bezet: number, capaciteit: number): number {
+  return capaciteit > 0 ? Math.min(100, Math.round((bezet / capaciteit) * 100)) : 0;
+}
+
+/** Horizontale balk: groen, oranje vanaf 75 %, rood vanaf 100 %. */
+export function BezettingBalk({ bezet, capaciteit, className = "" }: { bezet: number; capaciteit: number; className?: string }) {
+  const pct = bezettingsPct(bezet, capaciteit);
+  return (
+    <span
+      role="img"
+      aria-label={`${bezet} van ${capaciteit} personen`}
+      className={`block h-3 overflow-hidden rounded bg-neutral-200 ${className}`}
+    >
+      <span
+        className={`block h-full ${pct >= 100 ? "bg-red-700" : pct >= 75 ? "bg-amber-500" : "bg-green-600"}`}
+        style={{ width: `${pct}%` }}
+      />
+    </span>
   );
 }

@@ -6,6 +6,7 @@ import { Bezetting } from "@/components/admin/Bezetting";
 import { DagKiezer } from "@/components/admin/DagKiezer";
 import { DagmeldingBewerken } from "@/components/admin/DagmeldingBewerken";
 import { PrintKnop } from "@/components/admin/PrintKnop";
+import { WeergaveKiezer } from "@/components/admin/WeergaveKiezer";
 import { adminContext } from "@/lib/admin/auth";
 import { STATUS_LABEL, laadDagContext } from "@/lib/admin/data";
 import { getSlotsVoorDatum, voegDagenToe } from "@/lib/availability";
@@ -50,6 +51,7 @@ export default async function DagPage({ params }: PageProps<"/app/[slug]/dag/[da
           <DagKiezer datum={datum} basis={basis} />
         </nav>
         <div className="flex flex-wrap items-center gap-2">
+          <WeergaveKiezer basis={basis} datum={datum} actief="dag" />
           <DagmeldingBewerken
             key={datum}
             tekst={dagmelding.data?.tekst ?? null}
