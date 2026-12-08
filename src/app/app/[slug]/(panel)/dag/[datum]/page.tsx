@@ -11,6 +11,8 @@ import { getSlotsVoorDatum, voegDagenToe } from "@/lib/availability";
 import { formatDatum } from "@/lib/format";
 import { stuurShiftHerinneringen } from "../../reservaties/actions";
 import { maakUitzondering } from "../../shiften/actions";
+import { sluitKwartier, openKwartier } from "./slot-actions";
+import { vandaagIn } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Dagoverzicht" };
 
@@ -20,10 +22,12 @@ export default async function DagPage({ params }: PageProps<"/app/[slug]/dag/[da
   const basis = `/app/${restaurant.slug}`;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(datum) || Number.isNaN(Date.parse(datum))) notFound();
 
-  const [ctx, { data }] = await Promise.all([
+  const [ctx, { data }, blokkeringen] = await Promise.all([
     laadDagContext(db, restaurant, datum),
     db.from("reservations").select("*").eq("restaurant_id", restaurant.id).eq("datum", datum).neq("status", "geannuleerd").order("tijdslot").order("naam"),
+    db.from("date_exceptions").select("*").eq("restaurant_id", restaurant.id).eq("datum", datum),
   ]);
+  if (blokkeringen.error) throw blokkeringen.error;
   const slots = getSlotsVoorDatum(datum, ctx);
   const reservaties = data ?? [];
   const shiften = [...new Map(slots.map((s) => [s.shiftId, s.shiftNaam])).entries()];
@@ -128,6 +132,43 @@ export default async function DagPage({ params }: PageProps<"/app/[slug]/dag/[da
       <section className="print:hidden">
         <h2 className="mb-2 text-lg font-semibold">Bezetting per kwartier</h2>
         <Bezetting slots={slots} />
+      </section>
+      <section className="print:hidden rounded-lg border border-neutral-300 bg-white p-4" aria-labelledby="kwartieren-beheren">
+        <h2 id="kwartieren-beheren" className="text-lg font-semibold">Kwartieren beheren</h2>
+        <p className="mt-1 text-sm text-neutral-700">Sluit een kwartier voor nieuwe online reservaties. Bestaande reservaties blijven behouden.</p>
+        {slots.length === 0 && <p className="mt-3 text-sm">Geen kwartieren op deze dag.</p>}
+        <ul className="mt-3 divide-y divide-neutral-200">
+          {slots.map((slot) => {
+            const relevant = blokkeringen.data.filter((u) =>
+              (u.shift_template_id === null || u.shift_template_id === slot.shiftId) &&
+              (u.gesloten || u.geblokkeerd || (u.geblokkeerde_tijdsloten ?? []).some((t) => t.slice(0, 5) === slot.tijdslot)),
+            );
+            const u = relevant.length === 1 ? relevant[0] : null;
+            const los = u && u.shift_template_id === slot.shiftId && !u.periode_id && !u.gesloten && !u.geblokkeerd &&
+              u.afwijkende_capaciteit === null && u.opmerking === null &&
+              u.geblokkeerde_tijdsloten?.length === 1;
+            const verleden = datum < vandaagIn(restaurant.tijdzone);
+            return (
+              <li key={`${slot.shiftId}-${slot.tijdslot}`} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                <div>
+                  <strong className="tabular-nums">{slot.tijdslot}</strong> · {slot.shiftNaam} · {slot.bezet}/{slot.capaciteit} personen
+                  {slot.gesloten && <span className="ml-2 font-semibold text-red-800">Niet boekbaar</span>}
+                </div>
+                {!verleden && (slot.gesloten ? (
+                  los ? (
+                    <ActieFormulier action={openKwartier.bind(null, slug, datum, slot.shiftId, slot.tijdslot, u.id)}>
+                      <button type="submit" className="btn-sec" aria-label={`${slot.tijdslot} ${slot.shiftNaam} opnieuw openzetten`}>Opnieuw openzetten</button>
+                    </ActieFormulier>
+                  ) : <Link className="underline" href={`${basis}/shiften#uitzonderingen`}>Beheer blokkering</Link>
+                ) : (
+                  <ActieFormulier action={sluitKwartier.bind(null, slug, datum, slot.shiftId, slot.tijdslot)} bevestigLabel="Kwartier toch sluiten">
+                    <button type="submit" className="btn-sec" aria-label={`${slot.tijdslot} ${slot.shiftNaam} sluiten`}>Sluiten</button>
+                  </ActieFormulier>
+                ))}
+              </li>
+            );
+          })}
+        </ul>
       </section>
     </div>
   );

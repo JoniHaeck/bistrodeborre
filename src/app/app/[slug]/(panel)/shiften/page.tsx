@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import type { Metadata } from "next";
 import { ActieFormulier } from "@/components/admin/ActieFormulier";
+import { DagKiezer } from "@/components/admin/DagKiezer";
 import { adminContext } from "@/lib/admin/auth";
 import { WEEKDAGEN } from "@/lib/admin/data";
 import { genereerTijdsloten } from "@/lib/availability";
@@ -101,6 +102,8 @@ export default async function ShiftenPage({ params }: PageProps<"/app/[slug]/shi
           Vaste weekkalender. Elk kwartier toont zijn capaciteit (personen). Lege capaciteit = standaard ({standaard}).
           Wijzigingen die bestaande reservaties raken, vragen eerst een bevestiging.
         </p>
+        <div className="mt-4"><DagKiezer datum={vandaag} basis={`/app/${restaurant.slug}`} /></div>
+        <p className="mt-1 text-sm text-neutral-700">Kies een dag om afzonderlijke kwartieren te sluiten of opnieuw open te zetten.</p>
       </div>
 
       {WEEKDAGEN.map((dag) => {

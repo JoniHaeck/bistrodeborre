@@ -207,6 +207,13 @@ Wil je een eigen knop of menu-item gebruiken? Geef het via `data-open=".mijn-kno
 
 ## Beheer
 
+In **Shiften** kies je via **Ga naar dag** een datum. Onder **Kwartieren beheren**
+in het dagoverzicht kun je een afzonderlijk kwartier sluiten voor nieuwe online
+reservaties of een afzonderlijke blokkering opnieuw opheffen. Bestaande reservaties
+blijven behouden; bij betrokken reservaties vraagt de app eerst bevestiging.
+Een sluiting die onderdeel is van een ruimere uitzondering, zoals een vakantie,
+meerdere kwartieren of een hele shift, beheer je via **Shiften → Uitzonderingen**.
+
 Log in via `/login`. Superadmins beheren restaurants en beheerders via `/platform`
 (een account moet wel al bestaan: Supabase > Authentication > Users). Toegang hangt af van een rij in `memberships` (beheerder van één
 restaurant) of in `platform_admins` (superadmin, alle restaurants). Een beheerder aanmaken:
