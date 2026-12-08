@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ActieFormulier } from "@/components/admin/ActieFormulier";
 import { Bezetting } from "@/components/admin/Bezetting";
 import { DagKiezer } from "@/components/admin/DagKiezer";
+import { DagmeldingBewerken } from "@/components/admin/DagmeldingBewerken";
 import { PrintKnop } from "@/components/admin/PrintKnop";
 import { adminContext } from "@/lib/admin/auth";
 import { STATUS_LABEL, laadDagContext } from "@/lib/admin/data";
@@ -58,18 +59,11 @@ export default async function DagPage({ params }: PageProps<"/app/[slug]/dag/[da
         {dagmelding.data ? (
           <p className="mt-2 whitespace-pre-wrap break-words">{dagmelding.data.tekst}</p>
         ) : <p className="mt-2 text-sm text-neutral-700 print:hidden">Nog geen melding voor deze dag.</p>}
-        <details className="mt-3 print:hidden">
-          <summary className="cursor-pointer text-sm font-semibold underline">{dagmelding.data ? "Melding aanpassen" : "Melding toevoegen"}</summary>
-          <ActieFormulier key={dagmelding.data?.tekst ?? ""} action={bewaarDagmelding.bind(null, slug, datum)} className="mt-3">
-            <label className="lbl">Melding
-              <textarea name="tekst" defaultValue={dagmelding.data?.tekst ?? ""} required maxLength={2000} rows={4} className="veld" />
-            </label>
-            <button type="submit" className="btn mt-3">Melding opslaan</button>
-          </ActieFormulier>
-          {dagmelding.data && <ActieFormulier action={verwijderDagmelding.bind(null, slug, datum)} className="mt-3">
-            <button type="submit" className="btn-sec">Melding verwijderen</button>
-          </ActieFormulier>}
-        </details>
+        <DagmeldingBewerken
+          tekst={dagmelding.data?.tekst ?? null}
+          bewaar={bewaarDagmelding.bind(null, slug, datum)}
+          verwijder={verwijderDagmelding.bind(null, slug, datum)}
+        />
       </section>
 
       {shiften.length === 0 && <p>Geen shiften op deze dag.</p>}

@@ -8,6 +8,7 @@ type Props = {
   action: (formData: FormData) => Promise<ActieState>;
   children: ReactNode;
   className?: string;
+  onSuccess?: (bericht: string) => void;
   /** Tekst van de knop waarmee een waarschuwing bevestigd wordt. */
   bevestigLabel?: string;
 };
@@ -18,7 +19,7 @@ type Props = {
  * meldingen en bevestigbare waarschuwingen toont. Een knop met name="bevestig" value="ja"
  * herhaalt de actie nadat de gebruiker een waarschuwing aanvaard heeft.
  */
-export function ActieFormulier({ action, children, className, bevestigLabel = "Toch doorvoeren" }: Props) {
+export function ActieFormulier({ action, children, className, onSuccess, bevestigLabel = "Toch doorvoeren" }: Props) {
   const [state, setState] = useState<ActieState>(null);
   const [bezig, startTransition] = useTransition();
 
@@ -29,7 +30,11 @@ export function ActieFormulier({ action, children, className, bevestigLabel = "T
         e.preventDefault();
         const formData = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
         setState(null);
-        startTransition(async () => setState(await action(formData)));
+        startTransition(async () => {
+          const resultaat = await action(formData);
+          setState(resultaat);
+          if (resultaat?.ok) onSuccess?.(resultaat.ok);
+        });
       }}
     >
       <fieldset disabled={bezig} className="contents">
