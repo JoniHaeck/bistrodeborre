@@ -49,22 +49,23 @@ export default async function DagPage({ params }: PageProps<"/app/[slug]/dag/[da
           </Link>
           <DagKiezer datum={datum} basis={basis} />
         </nav>
-        <PrintKnop />
+        <div className="flex flex-wrap items-center gap-2">
+          <DagmeldingBewerken
+            key={datum}
+            tekst={dagmelding.data?.tekst ?? null}
+            bewaar={bewaarDagmelding.bind(null, slug, datum)}
+            verwijder={verwijderDagmelding.bind(null, slug, datum)}
+          />
+          <PrintKnop />
+        </div>
       </div>
 
       <h1 className="text-2xl font-semibold">{restaurant.naam} — {formatDatum(datum, true)}</h1>
 
-      <section aria-labelledby="dagmelding-titel" className={`rounded-lg border border-[var(--primair-rand)] bg-[var(--primair-licht)] p-4 print:border-neutral-800 print:bg-white ${dagmelding.data ? "" : "print:hidden"}`}>
+      {dagmelding.data && <section aria-labelledby="dagmelding-titel" className="rounded-lg border border-[var(--primair-rand)] bg-[var(--primair-licht)] p-4 print:border-neutral-800 print:bg-white">
         <h2 id="dagmelding-titel" className="text-lg font-semibold">Dagmelding voor medewerkers</h2>
-        {dagmelding.data ? (
-          <p className="mt-2 whitespace-pre-wrap break-words">{dagmelding.data.tekst}</p>
-        ) : <p className="mt-2 text-sm text-neutral-700 print:hidden">Nog geen melding voor deze dag.</p>}
-        <DagmeldingBewerken
-          tekst={dagmelding.data?.tekst ?? null}
-          bewaar={bewaarDagmelding.bind(null, slug, datum)}
-          verwijder={verwijderDagmelding.bind(null, slug, datum)}
-        />
-      </section>
+        <p className="mt-2 whitespace-pre-wrap break-words">{dagmelding.data.tekst}</p>
+      </section>}
 
       {shiften.length === 0 && <p>Geen shiften op deze dag.</p>}
       {shiften.map(([shiftId, naam]) => {
