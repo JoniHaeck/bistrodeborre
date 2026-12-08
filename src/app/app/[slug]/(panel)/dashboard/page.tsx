@@ -27,13 +27,16 @@ export default async function DashboardPage({ params }: PageProps<"/app/[slug]/d
   const [kaarten, meldingen] = await Promise.all([
     Promise.all(
       dagen.map(async (datum) => {
-        const [ctx, res] = await Promise.all([
+        const [ctx, res, melding] = await Promise.all([
           laadDagContext(db, restaurant, datum),
           db.from("reservations").select("aantal_personen, menu").eq("restaurant_id", restaurant.id).eq("datum", datum).neq("status", "geannuleerd"),
+          db.from("dagmeldingen").select("tekst").eq("restaurant_id", restaurant.id).eq("datum", datum).maybeSingle(),
         ]);
+        if (melding.error) throw melding.error;
         const rijen = res.data ?? [];
         return {
           datum,
+          melding: melding.data?.tekst ?? null,
           slots: getSlotsVoorDatum(datum, ctx),
           reservaties: rijen.length,
           personen: rijen.reduce((t, r) => t + r.aantal_personen, 0),
@@ -73,6 +76,12 @@ export default async function DashboardPage({ params }: PageProps<"/app/[slug]/d
                 Dagoverzicht ↗
               </Link>
             </div>
+            {k.melding && (
+              <div className="mt-4 rounded border border-[var(--primair-rand)] bg-[var(--primair-licht)] p-3 text-sm">
+                <h3 className="font-semibold">Dagmelding</h3>
+                <p className="mt-1 whitespace-pre-wrap break-words">{k.melding}</p>
+              </div>
+            )}
             <dl className="beheer-stats mt-3 grid grid-cols-3 gap-2">
               {[
                 ["Personen", k.personen],

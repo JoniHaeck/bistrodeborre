@@ -13,6 +13,8 @@ import { stuurShiftHerinneringen } from "../../reservaties/actions";
 import { maakUitzondering } from "../../shiften/actions";
 import { sluitKwartier, openKwartier } from "./slot-actions";
 import { vandaagIn } from "@/lib/time";
+import { bewaarDagmelding, verwijderDagmelding } from "./melding-actions";
+import { z } from "zod";
 
 export const metadata: Metadata = { title: "Dagoverzicht" };
 
@@ -20,14 +22,16 @@ export default async function DagPage({ params }: PageProps<"/app/[slug]/dag/[da
   const { slug, datum } = await params;
   const { db, restaurant } = await adminContext(slug);
   const basis = `/app/${restaurant.slug}`;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(datum) || Number.isNaN(Date.parse(datum))) notFound();
+  if (!z.iso.date().safeParse(datum).success) notFound();
 
-  const [ctx, { data }, blokkeringen] = await Promise.all([
+  const [ctx, { data }, blokkeringen, dagmelding] = await Promise.all([
     laadDagContext(db, restaurant, datum),
     db.from("reservations").select("*").eq("restaurant_id", restaurant.id).eq("datum", datum).neq("status", "geannuleerd").order("tijdslot").order("naam"),
     db.from("date_exceptions").select("*").eq("restaurant_id", restaurant.id).eq("datum", datum),
+    db.from("dagmeldingen").select("tekst").eq("restaurant_id", restaurant.id).eq("datum", datum).maybeSingle(),
   ]);
   if (blokkeringen.error) throw blokkeringen.error;
+  if (dagmelding.error) throw dagmelding.error;
   const slots = getSlotsVoorDatum(datum, ctx);
   const reservaties = data ?? [];
   const shiften = [...new Map(slots.map((s) => [s.shiftId, s.shiftNaam])).entries()];
@@ -48,6 +52,25 @@ export default async function DagPage({ params }: PageProps<"/app/[slug]/dag/[da
       </div>
 
       <h1 className="text-2xl font-semibold">{restaurant.naam} — {formatDatum(datum, true)}</h1>
+
+      <section aria-labelledby="dagmelding-titel" className={`rounded-lg border border-[var(--primair-rand)] bg-[var(--primair-licht)] p-4 print:border-neutral-800 print:bg-white ${dagmelding.data ? "" : "print:hidden"}`}>
+        <h2 id="dagmelding-titel" className="text-lg font-semibold">Dagmelding voor medewerkers</h2>
+        {dagmelding.data ? (
+          <p className="mt-2 whitespace-pre-wrap break-words">{dagmelding.data.tekst}</p>
+        ) : <p className="mt-2 text-sm text-neutral-700 print:hidden">Nog geen melding voor deze dag.</p>}
+        <details className="mt-3 print:hidden">
+          <summary className="cursor-pointer text-sm font-semibold underline">{dagmelding.data ? "Melding aanpassen" : "Melding toevoegen"}</summary>
+          <ActieFormulier key={dagmelding.data?.tekst ?? ""} action={bewaarDagmelding.bind(null, slug, datum)} className="mt-3">
+            <label className="lbl">Melding
+              <textarea name="tekst" defaultValue={dagmelding.data?.tekst ?? ""} required maxLength={2000} rows={4} className="veld" />
+            </label>
+            <button type="submit" className="btn mt-3">Melding opslaan</button>
+          </ActieFormulier>
+          {dagmelding.data && <ActieFormulier action={verwijderDagmelding.bind(null, slug, datum)} className="mt-3">
+            <button type="submit" className="btn-sec">Melding verwijderen</button>
+          </ActieFormulier>}
+        </details>
+      </section>
 
       {shiften.length === 0 && <p>Geen shiften op deze dag.</p>}
       {shiften.map(([shiftId, naam]) => {

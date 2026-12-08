@@ -39,6 +39,38 @@ export type Database = {
   }
   public: {
     Tables: {
+      dagmeldingen: {
+        Row: {
+          restaurant_id: string
+          datum: string
+          tekst: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          restaurant_id: string
+          datum: string
+          tekst: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          restaurant_id?: string
+          datum?: string
+          tekst?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dagmeldingen_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       groepsaanvragen: {
         Row: {
           id: string; restaurant_id: string; datum: string; tijdslot: string;

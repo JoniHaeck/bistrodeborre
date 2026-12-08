@@ -214,6 +214,11 @@ blijven behouden; bij betrokken reservaties vraagt de app eerst bevestiging.
 Een sluiting die onderdeel is van een ruimere uitzondering, zoals een vakantie,
 meerdere kwartieren of een hele shift, beheer je via **Shiften → Uitzonderingen**.
 
+In het **Dagoverzicht** kan een beheerder per restaurant en datum één algemene
+dagmelding toevoegen, aanpassen of verwijderen. Alle beheerders van dat restaurant
+zien de melding op het dagoverzicht en de afdruk; meldingen voor vandaag en morgen
+verschijnen ook op het dashboard. Gasten zien de melding niet.
+
 Log in via `/login`. Superadmins beheren restaurants en beheerders via `/platform`
 (een account moet wel al bestaan: Supabase > Authentication > Users). Toegang hangt af van een rij in `memberships` (beheerder van één
 restaurant) of in `platform_admins` (superadmin, alle restaurants). Een beheerder aanmaken:

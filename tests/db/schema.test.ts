@@ -87,6 +87,47 @@ describe("seed", () => {
   });
 });
 
+describe("dagmeldingen", () => {
+  beforeAll(async () => {
+    await als("service_role");
+    await db.query("insert into dagmeldingen (restaurant_id, datum, tekst) values ($1, $3, 'Melding A'), ($2, $3, 'Melding B')", [A, B, dag]);
+  });
+  afterAll(async () => {
+    await als("service_role");
+    await db.query("delete from dagmeldingen where datum = $1", [dag]);
+    await db.exec("reset role");
+  });
+
+  it("laat een lid enkel de eigen dagmelding lezen en wijzigen", async () => {
+    await als("authenticated", LID_A);
+    expect(await rijen("select restaurant_id, tekst from dagmeldingen where datum = $1", [dag])).toEqual([{ restaurant_id: A, tekst: "Melding A" }]);
+    expect((await db.query("update dagmeldingen set tekst = 'Gewijzigd' where restaurant_id = $1 and datum = $2", [B, dag])).affectedRows).toBe(0);
+    await expect(db.query("insert into dagmeldingen (restaurant_id, datum, tekst) values ($1, $2::date + 1, 'Ongewenst')", [B, dag])).rejects.toThrow();
+    await db.query("update dagmeldingen set tekst = 'Gewijzigd' where restaurant_id = $1 and datum = $2", [A, dag]);
+    expect((await rijen<{ tekst: string }>("select tekst from dagmeldingen where restaurant_id = $1 and datum = $2", [A, dag]))[0].tekst).toBe("Gewijzigd");
+  });
+
+  it("weigert publieke toegang en lege of te lange meldingen", async () => {
+    await als("anon");
+    await expect(db.query("select * from dagmeldingen")).rejects.toThrow();
+    await als("authenticated", LID_A);
+    await expect(db.query("insert into dagmeldingen (restaurant_id, datum, tekst) values ($1, $2::date + 1, '   ')", [A, dag])).rejects.toThrow();
+    await expect(db.query("insert into dagmeldingen (restaurant_id, datum, tekst) values ($1, $2::date + 1, $3)", [A, dag, "x".repeat(2001)])).rejects.toThrow();
+  });
+
+  it("laat een geblokkeerd lid geen dagmeldingen zien", async () => {
+    await als("service_role");
+    await db.query("update memberships set geblokkeerd = true where user_id = $1 and restaurant_id = $2", [LID_A, A]);
+    try {
+      await als("authenticated", LID_A);
+      expect(await rijen("select * from dagmeldingen where datum = $1", [dag])).toEqual([]);
+    } finally {
+      await als("service_role");
+      await db.query("update memberships set geblokkeerd = false where user_id = $1 and restaurant_id = $2", [LID_A, A]);
+    }
+  });
+});
+
 describe("create_reservation", () => {
   beforeAll(() => als("service_role"));
 
