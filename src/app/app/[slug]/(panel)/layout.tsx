@@ -30,7 +30,7 @@ async function Shell({ children, params }: { children: React.ReactNode; params: 
     { href: `${basis}/dashboard`, segment: `${basis}/dashboard`, label: "Dashboard" },
     { href: `${basis}/reservaties`, segment: `${basis}/reservaties`, label: "Reservaties" },
     { href: `${basis}/groepsaanvragen`, segment: `${basis}/groepsaanvragen`, label: `Groepsaanvragen${count ? ` (${count})` : ""}` },
-    { href: `${basis}/dag/${vandaag}`, segment: `${basis}/dag`, label: "Dagoverzicht" },
+    { href: `${basis}/dag/${vandaag}`, segment: `${basis}/dag`, label: "Overzicht" },
     { href: `${basis}/shiften`, segment: `${basis}/shiften`, label: "Shiften" },
     { href: `${basis}/instellingen`, segment: `${basis}/instellingen`, label: "Instellingen" },
   ];
