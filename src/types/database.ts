@@ -291,6 +291,7 @@ export type Database = {
           menu: boolean
           naam: string
           opmerking: string | null
+          opvolgmail_sent_at: string | null
           reminder_sent_at: string | null
           restaurant_id: string
           shift_template_id: string | null
@@ -314,6 +315,7 @@ export type Database = {
           menu?: boolean
           naam: string
           opmerking?: string | null
+          opvolgmail_sent_at?: string | null
           reminder_sent_at?: string | null
           restaurant_id: string
           shift_template_id?: string | null
@@ -337,6 +339,7 @@ export type Database = {
           menu?: boolean
           naam?: string
           opmerking?: string | null
+          opvolgmail_sent_at?: string | null
           reminder_sent_at?: string | null
           restaurant_id?: string
           shift_template_id?: string | null
@@ -439,6 +442,7 @@ export type Database = {
           max_groepsgrootte: number
           menu_link: string | null
           min_voorboekingsuren: number
+          opvolgmail_actief: boolean
           notificatie_email: string | null
           restaurant_id: string
           slot_minuten: number
@@ -460,6 +464,7 @@ export type Database = {
           max_groepsgrootte?: number
           menu_link?: string | null
           min_voorboekingsuren?: number
+          opvolgmail_actief?: boolean
           notificatie_email?: string | null
           restaurant_id: string
           slot_minuten?: number
@@ -481,6 +486,7 @@ export type Database = {
           max_groepsgrootte?: number
           menu_link?: string | null
           min_voorboekingsuren?: number
+          opvolgmail_actief?: boolean
           notificatie_email?: string | null
           restaurant_id?: string
           slot_minuten?: number
@@ -592,6 +598,7 @@ export type Database = {
           menu: boolean
           naam: string
           opmerking: string | null
+          opvolgmail_sent_at: string | null
           reminder_sent_at: string | null
           restaurant_id: string
           shift_template_id: string | null
@@ -643,6 +650,7 @@ export type Database = {
           menu: boolean
           naam: string
           opmerking: string | null
+          opvolgmail_sent_at: string | null
           reminder_sent_at: string | null
           restaurant_id: string
           shift_template_id: string | null

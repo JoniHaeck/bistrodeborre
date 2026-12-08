@@ -45,6 +45,13 @@ export default async function InstellingenPage({ params }: PageProps<"/app/[slug
             Herinneringsmails automatisch versturen
           </label>
           {getal("herinnering_uren_vooraf", "Herinnering (uren vooraf)", s.herinnering_uren_vooraf)}
+          <label className="flex items-start gap-2 text-sm font-medium sm:col-span-2">
+            <input type="checkbox" name="opvolgmail_actief" defaultChecked={s.opvolgmail_actief} className="mt-0.5 h-5 w-5" />
+            <span>
+              Opvolgmail de dag na het bezoek
+              <span className="block text-xs font-normal text-neutral-600">Vraagt naar de ervaring en naar een Google-review (als de reviewlink hieronder is ingevuld). Gaat enkel naar gasten die als &quot;aangekomen&quot; gemarkeerd zijn, vanaf 10 uur.</span>
+            </span>
+          </label>
           <label className="lbl">
             Notificatie-e-mail restaurant
             <input type="email" name="notificatie_email" defaultValue={s.notificatie_email ?? ""} className="veld" />

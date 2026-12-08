@@ -29,9 +29,11 @@ export const LOG_LABEL: Record<string, string> = {
   mail_bevestiging: "Bevestigingsmail verstuurd",
   mail_melding: "Melding naar restaurant verstuurd",
   mail_herinnering: "Herinneringsmail verstuurd",
+  mail_opvolging: "Opvolgmail na bezoek verstuurd",
   mail_bevestiging_mislukt: "Bevestigingsmail mislukt",
   mail_melding_mislukt: "Melding naar restaurant mislukt",
   mail_herinnering_mislukt: "Herinneringsmail mislukt",
+  mail_opvolging_mislukt: "Opvolgmail na bezoek mislukt",
 };
 
 /**

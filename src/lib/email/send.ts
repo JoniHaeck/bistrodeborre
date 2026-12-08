@@ -2,9 +2,9 @@ import { Resend } from "resend";
 import { createServiceRoleClient } from "@/lib/supabase/service";
 import { PRODUCT_NAAM } from "@/lib/product";
 import { STANDAARD_TIJDZONE } from "@/lib/time";
-import { bevestigingMail, herinneringMail, restaurantMelding, type MailContext, type MailReservatie } from "./templates";
+import { bevestigingMail, herinneringMail, opvolgMail, restaurantMelding, type MailContext, type MailReservatie } from "./templates";
 
-type Soort = "bevestiging" | "melding" | "herinnering";
+type Soort = "bevestiging" | "melding" | "herinnering" | "opvolging";
 type ReservatieRij = MailReservatie & { id: string; restaurant_id: string };
 
 export function siteUrl() {
@@ -32,7 +32,7 @@ export async function laadMailInstellingen(restaurantId: string) {
     db.from("restaurants").select("naam, email, tijdzone").eq("id", restaurantId).single(),
     db
       .from("settings")
-      .select("notificatie_email, widget_primaire_kleur, widget_lettertype, logo_url, google_review_url, herinneringen_actief, herinnering_uren_vooraf")
+      .select("notificatie_email, widget_primaire_kleur, widget_lettertype, logo_url, google_review_url, herinneringen_actief, herinnering_uren_vooraf, opvolgmail_actief")
       .eq("restaurant_id", restaurantId)
       .single(),
   ]);
@@ -55,6 +55,7 @@ export async function laadMailInstellingen(restaurantId: string) {
     notificatieEmail: data?.notificatie_email || null,
     herinneringenActief: data?.herinneringen_actief ?? true,
     herinneringUren: data?.herinnering_uren_vooraf ?? 24,
+    opvolgmailActief: data?.opvolgmail_actief ?? false,
     tijdzone: restaurant?.tijdzone ?? STANDAARD_TIJDZONE,
   };
 }
@@ -125,4 +126,9 @@ export async function stuurHerinnering(r: ReservatieRij, ctx?: MailContext): Pro
       .eq("id", r.id);
   }
   return ok;
+}
+
+/** Verstuurt de opvolgmail na het bezoek. Het markeren van opvolgmail_sent_at gebeurt door de aanroeper. */
+export function stuurOpvolgmail(r: ReservatieRij, ctx: MailContext): Promise<boolean> {
+  return verstuur("opvolging", r, r.email, ctx, opvolgMail(r, ctx), ctx.antwoordAan ?? null);
 }

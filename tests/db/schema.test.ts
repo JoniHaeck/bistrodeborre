@@ -188,6 +188,13 @@ describe("create_reservation", () => {
     expect(n).toBe(0);
   });
 
+  it("logt het zetten van opvolgmail_sent_at niet als wijziging", async () => {
+    const r = (await maak(A, null, 1, 100)).rows[0];
+    await db.query("update reservations set opvolgmail_sent_at = now() where id = $1", [r.id]);
+    const [{ n }] = await rijen<{ n: number }>("select count(*)::int as n from reservation_logs where reservation_id = $1 and actie = 'gewijzigd'", [r.id]);
+    expect(n).toBe(0);
+  });
+
   it("logt een interne opmerking niet en lekt ze niet in latere logdetails", async () => {
     const r = (await maak(A, null, 1, 100)).rows[0];
     await db.query("update reservations set interne_opmerking = 'Vaste klant' where id = $1", [r.id]);

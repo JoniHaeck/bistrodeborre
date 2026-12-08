@@ -28,6 +28,7 @@ const schema = z.object({
   min_voorboekingsuren: geheel(0, 720),
   herinnering_uren_vooraf: geheel(1, 168),
   herinneringen_actief: vinkje,
+  opvolgmail_actief: vinkje,
   notificatie_email: optioneleEmail("Ongeldig notificatie-e-mailadres."),
   google_review_url: z.string().trim().max(500).refine((v) => {
     if (!v) return true;

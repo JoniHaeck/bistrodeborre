@@ -65,10 +65,10 @@ ${r.opmerking ? rij("Opmerking", r.opmerking) : ""}
 </table>`;
 }
 
-function layout(c: MailContext, inhoud: string) {
+function layout(c: MailContext, inhoud: string, reviewVoet = true) {
   const kleur = c.kleur && KLEUR.test(c.kleur) ? c.kleur : "#555555";
   const lettertype = c.lettertype && /^[\w ,'"-]{1,100}$/.test(c.lettertype) ? c.lettertype : "Arial,Helvetica,sans-serif";
-  const review = reviewUrl(c);
+  const review = reviewVoet ? reviewUrl(c) : null;
   const titel = `<h1 style="font-family:'DM Serif Text',Georgia,serif;font-weight:400;font-size:24px;color:#38372a;margin:0 0 16px">${esc(c.restaurantNaam)}</h1>`;
   const kop = c.logoUrl && /^https:\/\//.test(c.logoUrl)
     ? `<img src="${esc(c.logoUrl)}" alt="${esc(c.restaurantNaam)}" style="display:block;max-height:64px;max-width:240px;margin:0 0 16px" />`
@@ -117,5 +117,23 @@ export function restaurantMelding(r: MailReservatie, c: MailContext) {
     subject: `Nieuwe reservatie: ${r.voornaam} ${r.naam}, ${r.aantal_personen} p. op ${formatDatum(r.datum)} ${uur(r.tijdslot)}${r.menu ? " (menu)" : ""}`,
     html: layout(c, `<p>Er is een nieuwe reservatie binnengekomen.</p>${details(r, true)}`),
     text: `Nieuwe reservatie\n${formatDatum(r.datum, true)} om ${uur(r.tijdslot)}\n${r.aantal_personen} personen, menu: ${r.menu ? "ja" : "nee"}\n${r.voornaam} ${r.naam} / ${r.email} / ${r.telefoon ?? "-"}\n${r.opmerking ?? ""}${reviewTekst(c)}`,
+  };
+}
+
+/** Mail de dag na het bezoek: bedankt, hoe was het, en (indien ingesteld) een Google-review. */
+export function opvolgMail(r: MailReservatie, c: MailContext) {
+  const kleur = c.kleur && KLEUR.test(c.kleur) ? c.kleur : "#555555";
+  const review = reviewUrl(c);
+  const reviewBlok = review
+    ? `<p>Was u tevreden? Dan helpt een korte Google-review ons enorm.</p><p><a href="${esc(review)}" style="display:inline-block;background:${kleur};color:#fff;text-decoration:none;padding:12px 20px;border-radius:4px;font-weight:bold">Schrijf een Google-review</a></p>`
+    : "";
+  return {
+    subject: `Bedankt voor uw bezoek aan ${c.restaurantNaam}`,
+    html: layout(
+      c,
+      `<p>Beste ${esc(r.voornaam)},</p><p>Bedankt dat u ${formatDatum(r.datum)} bij ons was. We hopen dat u genoten hebt!</p><p>Hoe was uw ervaring? Antwoord gerust op deze e-mail: we lezen elke reactie en leren er graag uit.</p>${reviewBlok}<p>Tot een volgende keer!<br>${esc(c.restaurantNaam)}</p>`,
+      false,
+    ),
+    text: `Beste ${r.voornaam},\n\nBedankt dat u ${formatDatum(r.datum)} bij ons was. We hopen dat u genoten hebt!\n\nHoe was uw ervaring? Antwoord gerust op deze e-mail.${review ? `\n\nWas u tevreden? Schrijf een Google-review: ${review}` : ""}\n\nTot een volgende keer!\n${c.restaurantNaam}`,
   };
 }

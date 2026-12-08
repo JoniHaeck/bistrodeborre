@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/supabase/service", () => ({ createServiceRoleClient: () => ({}) }));
 
 const { afzender, afzenderAdres } = await import("@/lib/email/send");
-const { bevestigingMail, herinneringMail, restaurantMelding } = await import("@/lib/email/templates");
+const { bevestigingMail, herinneringMail, opvolgMail, restaurantMelding } = await import("@/lib/email/templates");
 
 const r = {
   voornaam: "Jan", naam: "Peeters", email: "jan@x.be", telefoon: null, opmerking: null,
@@ -60,5 +60,15 @@ describe("mailtemplates", () => {
     expect(html).toContain("'DM Serif Text',Georgia,serif");
     expect(html).toContain("#f3f3f0");
     expect(bevestigingMail(r, { ...ctx, lettertype: "Arial; background:red" }).html).not.toContain("background:red");
+  });
+
+  it("opvolgmail vraagt naar de ervaring en toont de reviewknop enkel met een reviewlink", () => {
+    const zonder = opvolgMail(r, ctx);
+    expect(zonder.subject).toBe("Bedankt voor uw bezoek aan Bistro <de> Borre");
+    expect(zonder.html).toContain("Hoe was uw ervaring?");
+    expect(zonder.html).not.toContain("Google-review");
+    const met = opvolgMail(r, { ...ctx, googleReviewUrl: "https://g.page/r/abc/review" });
+    expect(met.html.match(/Schrijf een Google-review/g)).toHaveLength(1);
+    expect(met.text).toContain("https://g.page/r/abc/review");
   });
 });
