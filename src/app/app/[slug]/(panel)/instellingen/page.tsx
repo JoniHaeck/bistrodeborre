@@ -93,6 +93,15 @@ export default async function InstellingenPage({ params }: PageProps<"/app/[slug
             Link naar het menu (website)
             <input type="url" name="menu_link" defaultValue={s.menu_link ?? ""} placeholder="https://…" className="veld" />
           </label>
+          <label className="lbl sm:col-span-2">
+            Melding voor grotere tafels
+            <input name="groepsmelding" defaultValue={s.groepsmelding ?? ""} maxLength={300} placeholder="bv. (max 4 gerechten per tafel, 1 rekening per tafel)" className="veld" />
+            <span className="mt-1 block text-xs font-normal text-neutral-600">Verschijnt in het boekingsformulier zodra de gast minstens het aantal personen hieronder kiest. Laat leeg om niets te tonen.</span>
+          </label>
+          <label className="lbl">
+            Melding tonen vanaf (personen)
+            <input type="number" name="groepsmelding_vanaf" min={1} max={100} defaultValue={s.groepsmelding_vanaf ?? 4} required className="veld" />
+          </label>
         </fieldset>
 
         <button type="submit" className="btn">

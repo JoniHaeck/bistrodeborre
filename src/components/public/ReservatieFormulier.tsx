@@ -13,6 +13,8 @@ type Props = {
   initieelAantal: number;
   maxGroepsgrootte: number;
   menuLink: string | null;
+  /** Melding die verschijnt vanaf `vanaf` personen. */
+  groepsmelding?: { tekst: string; vanaf: number } | null;
 };
 
 const veldKlasse =
@@ -20,7 +22,7 @@ const veldKlasse =
 const api = (slug: string) => `/api/r/${encodeURIComponent(slug)}`;
 const labelKlasse = "block text-sm font-semibold text-[var(--foreground)]";
 
-export function ReservatieFormulier({ slug, initieleDagen, vandaag, initieelAantal, maxGroepsgrootte, menuLink }: Props) {
+export function ReservatieFormulier({ slug, initieleDagen, vandaag, initieelAantal, maxGroepsgrootte, menuLink, groepsmelding }: Props) {
   const [aantal, setAantal] = useState(initieelAantal);
   const [groep, setGroep] = useState(false);
   const [groepsAantal, setGroepsAantal] = useState(String(maxGroepsgrootte + 1));
@@ -180,6 +182,7 @@ export function ReservatieFormulier({ slug, initieleDagen, vandaag, initieelAant
   }, {});
   const dagLabel = (d: string) => (d === vandaag ? "Vandaag" : null);
   const aantalLabel = `${aantal} ${aantal === 1 ? "gast" : "gasten"}`;
+  const toonGroepsmelding = Boolean(groepsmelding && aantal >= groepsmelding.vanaf);
   const geldigGroepsAantal = !groep || (Number.isInteger(Number(groepsAantal)) && Number(groepsAantal) > maxGroepsgrootte && Number(groepsAantal) <= 100);
   const kiesKlaar = Boolean(datum && tijdslot && geldigGroepsAantal);
 
@@ -232,6 +235,9 @@ export function ReservatieFormulier({ slug, initieleDagen, vandaag, initieelAant
             </div>
           )}
         </Accordeon>
+        {toonGroepsmelding && (
+          <p role="status" className="rounded-[5px] bg-[var(--primair-licht)] px-3 py-2 text-sm">{groepsmelding!.tekst}</p>
+        )}
 
         <Accordeon
           id="datum"
@@ -327,7 +333,13 @@ export function ReservatieFormulier({ slug, initieleDagen, vandaag, initieelAant
             </button>
           </div>
           <ul className="mt-3 space-y-2 font-semibold">
-            <li className="flex items-center gap-3"><IcoCouvert />{aantalLabel}</li>
+            <li className="flex items-center gap-3">
+              <IcoCouvert />
+              <span>
+                {aantalLabel}
+                {toonGroepsmelding && <span className="block text-sm font-normal">{groepsmelding!.tekst}</span>}
+              </span>
+            </li>
             <li className="flex items-center gap-3"><IcoKalender />{datum ? formatDatumKort(datum) : ""}</li>
             <li className="flex items-center gap-3"><IcoKlok />{tijdslot}</li>
             <li className="flex items-center gap-3"><IcoMenu />{menu ? "Met menu" : "Zonder menu (à la carte)"}</li>

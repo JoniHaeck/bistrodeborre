@@ -102,6 +102,9 @@ export async function FormulierLader({
         initieelAantal={STANDAARD_AANTAL}
         maxGroepsgrootte={instellingen.max_groepsgrootte}
         menuLink={instellingen.menu_link}
+        groepsmelding={instellingen.groepsmelding && instellingen.groepsmelding_vanaf
+          ? { tekst: instellingen.groepsmelding, vanaf: instellingen.groepsmelding_vanaf }
+          : null}
       />
     </div>
   );

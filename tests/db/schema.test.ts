@@ -85,6 +85,13 @@ describe("seed", () => {
     const [p] = await rijen<{ restaurant_naam: string }>("select * from get_public_settings($1)", [A]);
     expect(p.restaurant_naam).toBe("Bistro de Borre");
   });
+
+  it("get_public_settings geeft de groepsmelding mee", async () => {
+    await db.query("update settings set groepsmelding = 'Max 4 gerechten', groepsmelding_vanaf = 4 where restaurant_id = $1", [A]);
+    const [p] = await rijen<{ groepsmelding: string; groepsmelding_vanaf: number }>("select * from get_public_settings($1)", [A]);
+    expect(p).toMatchObject({ groepsmelding: "Max 4 gerechten", groepsmelding_vanaf: 4 });
+    await db.query("update settings set groepsmelding = null, groepsmelding_vanaf = null where restaurant_id = $1", [A]);
+  });
 });
 
 describe("dagmeldingen", () => {

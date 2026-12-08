@@ -434,6 +434,8 @@ export type Database = {
           herinneringen_actief: boolean
           logo_url: string | null
           google_review_url: string | null
+          groepsmelding: string | null
+          groepsmelding_vanaf: number | null
           max_groepsgrootte: number
           menu_link: string | null
           min_voorboekingsuren: number
@@ -453,6 +455,8 @@ export type Database = {
           herinneringen_actief?: boolean
           logo_url?: string | null
           google_review_url?: string | null
+          groepsmelding?: string | null
+          groepsmelding_vanaf?: number | null
           max_groepsgrootte?: number
           menu_link?: string | null
           min_voorboekingsuren?: number
@@ -472,6 +476,8 @@ export type Database = {
           herinneringen_actief?: boolean
           logo_url?: string | null
           google_review_url?: string | null
+          groepsmelding?: string | null
+          groepsmelding_vanaf?: number | null
           max_groepsgrootte?: number
           menu_link?: string | null
           min_voorboekingsuren?: number
@@ -665,6 +671,8 @@ export type Database = {
         Args: { p_restaurant_id: string }
         Returns: {
           boekingshorizon_dagen: number
+          groepsmelding: string | null
+          groepsmelding_vanaf: number | null
           logo_url: string
           max_groepsgrootte: number
           menu_link: string

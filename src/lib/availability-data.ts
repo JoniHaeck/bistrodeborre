@@ -52,6 +52,8 @@ export type PubliekeInstellingen = {
   widget_lettertype: string;
   logo_url: string | null;
   menu_link: string | null;
+  groepsmelding: string | null;
+  groepsmelding_vanaf: number | null;
 };
 
 export async function laadPubliekeInstellingen(restaurantId: string): Promise<PubliekeInstellingen> {

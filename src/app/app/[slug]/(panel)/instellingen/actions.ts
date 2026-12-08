@@ -45,6 +45,8 @@ const schema = z.object({
     .max(500)
     .refine((v) => v === "" || /^https?:\/\//i.test(v), "De menulink moet met http(s):// beginnen.")
     .transform((v) => v || null),
+  groepsmelding: z.string().trim().max(300, "De melding mag maximaal 300 tekens zijn.").transform((v) => v || null),
+  groepsmelding_vanaf: geheel(1, 100),
 });
 
 export async function bewaarInstellingen(slug: string, formData: FormData): Promise<ActieState> {
