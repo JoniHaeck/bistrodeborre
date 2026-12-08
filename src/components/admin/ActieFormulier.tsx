@@ -11,6 +11,8 @@ type Props = {
   onSuccess?: (bericht: string) => void;
   /** Tekst van de knop waarmee een waarschuwing bevestigd wordt. */
   bevestigLabel?: string;
+  /** Toon de succesmelding (standaard aan); uit voor knoppen waarvan het resultaat al zichtbaar is. */
+  toonOk?: boolean;
 };
 
 /**
@@ -19,7 +21,7 @@ type Props = {
  * meldingen en bevestigbare waarschuwingen toont. Een knop met name="bevestig" value="ja"
  * herhaalt de actie nadat de gebruiker een waarschuwing aanvaard heeft.
  */
-export function ActieFormulier({ action, children, className, onSuccess, bevestigLabel = "Toch doorvoeren" }: Props) {
+export function ActieFormulier({ action, children, className, onSuccess, bevestigLabel = "Toch doorvoeren", toonOk = true }: Props) {
   const [state, setState] = useState<ActieState>(null);
   const [bezig, startTransition] = useTransition();
 
@@ -45,7 +47,7 @@ export function ActieFormulier({ action, children, className, onSuccess, bevesti
               {state.fout}
             </p>
           )}
-          {state?.ok && (
+          {toonOk && state?.ok && (
             <p className="rounded-md border border-green-300 bg-green-50 p-2 text-sm text-green-900">{state.ok}</p>
           )}
           {state?.waarschuwing && (

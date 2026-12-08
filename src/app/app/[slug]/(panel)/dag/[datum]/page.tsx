@@ -7,12 +7,13 @@ import { DagKiezer } from "@/components/admin/DagKiezer";
 import { DagmeldingBewerken } from "@/components/admin/DagmeldingBewerken";
 import { InterneOpmerkingIcoon } from "@/components/admin/InterneOpmerkingIcoon";
 import { PrintKnop } from "@/components/admin/PrintKnop";
+import { StatusKnoppen } from "@/components/admin/StatusKnoppen";
 import { WeergaveKiezer } from "@/components/admin/WeergaveKiezer";
 import { adminContext } from "@/lib/admin/auth";
 import { STATUS_LABEL, laadDagContext } from "@/lib/admin/data";
 import { getSlotsVoorDatum, voegDagenToe } from "@/lib/availability";
 import { formatDatum } from "@/lib/format";
-import { stuurShiftHerinneringen } from "../../reservaties/actions";
+import { stuurShiftHerinneringen, zetStatus } from "../../reservaties/actions";
 import { maakUitzondering } from "../../shiften/actions";
 import { sluitKwartier, openKwartier } from "./slot-actions";
 import { vandaagIn } from "@/lib/time";
@@ -132,9 +133,16 @@ export default async function DagPage({ params }: PageProps<"/app/[slug]/dag/[da
                     <td className="py-1 pr-3">{r.telefoon ?? "—"}</td>
                     <td className="py-1 pr-3">{r.opmerking ?? ""}</td>
                     <td className="py-1 print:hidden">
-                      <Link href={`${basis}/reservaties/${r.id}#bewerken`} className="underline">
-                        Bewerken
-                      </Link>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <StatusKnoppen
+                          status={r.status}
+                          naam={`${r.voornaam} ${r.naam}`}
+                          zetStatus={(nieuw) => zetStatus.bind(null, slug, r.id, nieuw)}
+                        />
+                        <Link href={`${basis}/reservaties/${r.id}#bewerken`} className="underline">
+                          Bewerken
+                        </Link>
+                      </div>
                     </td>
                   </tr>
                 ))}
