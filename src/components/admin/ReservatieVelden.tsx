@@ -7,6 +7,7 @@ type Waarden = {
   email?: string;
   telefoon?: string | null;
   opmerking?: string | null;
+  interne_opmerking?: string | null;
   menu?: boolean;
 };
 
@@ -48,6 +49,10 @@ export function ReservatieVelden({ w = {}, nieuw = false }: { w?: Waarden; nieuw
       <label className="lbl sm:col-span-2">
         Opmerking
         <textarea name="opmerking" defaultValue={w.opmerking ?? ""} rows={2} className="veld" />
+      </label>
+      <label className="lbl sm:col-span-2">
+        Interne opmerking <span className="font-normal text-neutral-600">(enkel zichtbaar voor beheerders, niet voor de gast)</span>
+        <textarea name="interne_opmerking" defaultValue={w.interne_opmerking ?? ""} rows={2} maxLength={2000} className="veld" />
       </label>
       <div className="space-y-1 text-sm sm:col-span-2">
         <label className="flex items-center gap-2">

@@ -40,6 +40,14 @@ export default async function ReservatiePage({ params }: PageProps<"/app/[slug]/
         </p>
       </div>
 
+      {r.interne_opmerking && (
+        <section aria-labelledby="interne-opmerking" className="rounded-lg border border-amber-300 bg-amber-50 p-4">
+          <h2 id="interne-opmerking" className="font-semibold">Interne opmerking</h2>
+          <p className="mt-1 whitespace-pre-wrap break-words">{r.interne_opmerking}</p>
+          <p className="mt-2 text-sm text-neutral-700">Enkel zichtbaar voor beheerders. <a href="#bewerken" className="underline">Aanpassen</a></p>
+        </section>
+      )}
+
       <section aria-label="Status en acties" className="rounded-lg border border-neutral-300 bg-white p-4">
         <h2 className="font-semibold">Status</h2>
         <div className="mt-2 flex flex-wrap gap-2">

@@ -287,6 +287,7 @@ export type Database = {
           email: string
           externe_id: string | null
           id: string
+          interne_opmerking: string | null
           menu: boolean
           naam: string
           opmerking: string | null
@@ -309,6 +310,7 @@ export type Database = {
           email: string
           externe_id?: string | null
           id?: string
+          interne_opmerking?: string | null
           menu?: boolean
           naam: string
           opmerking?: string | null
@@ -331,6 +333,7 @@ export type Database = {
           email?: string
           externe_id?: string | null
           id?: string
+          interne_opmerking?: string | null
           menu?: boolean
           naam?: string
           opmerking?: string | null
@@ -579,6 +582,7 @@ export type Database = {
           email: string
           externe_id: string | null
           id: string
+          interne_opmerking: string | null
           menu: boolean
           naam: string
           opmerking: string | null
@@ -629,6 +633,7 @@ export type Database = {
           email: string
           externe_id: string | null
           id: string
+          interne_opmerking: string | null
           menu: boolean
           naam: string
           opmerking: string | null

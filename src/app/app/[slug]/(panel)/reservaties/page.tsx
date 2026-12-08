@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { InterneOpmerkingIcoon } from "@/components/admin/InterneOpmerkingIcoon";
 import { adminContext } from "@/lib/admin/auth";
 import { STATUSSEN, STATUS_LABEL, type Status } from "@/lib/admin/data";
 import { formatDatum } from "@/lib/format";
@@ -131,6 +132,7 @@ export default async function ReservatiesPage({ params, searchParams }: { params
                   <Link href={`${basis}/reservaties/${r.id}`} className="underline">
                     {r.voornaam} {r.naam}
                   </Link>
+                  <InterneOpmerkingIcoon tekst={r.interne_opmerking} />
                 </td>
                 <td className="px-3 py-2">{r.aantal_personen}</td>
                 <td className="px-3 py-2">{r.menu ? "Ja" : "Nee"}</td>

@@ -5,6 +5,7 @@ import { ActieFormulier } from "@/components/admin/ActieFormulier";
 import { Bezetting } from "@/components/admin/Bezetting";
 import { DagKiezer } from "@/components/admin/DagKiezer";
 import { DagmeldingBewerken } from "@/components/admin/DagmeldingBewerken";
+import { InterneOpmerkingIcoon } from "@/components/admin/InterneOpmerkingIcoon";
 import { PrintKnop } from "@/components/admin/PrintKnop";
 import { WeergaveKiezer } from "@/components/admin/WeergaveKiezer";
 import { adminContext } from "@/lib/admin/auth";
@@ -123,6 +124,7 @@ export default async function DagPage({ params }: PageProps<"/app/[slug]/dag/[da
                       <Link href={`${basis}/reservaties/${r.id}`} className="underline print:no-underline">
                         {r.voornaam} {r.naam}
                       </Link>
+                      <InterneOpmerkingIcoon tekst={r.interne_opmerking} />
                       {r.status !== "bevestigd" && <span className="text-neutral-600"> ({STATUS_LABEL[r.status]})</span>}
                     </td>
                     <td className="py-1 pr-3">{r.aantal_personen}</td>

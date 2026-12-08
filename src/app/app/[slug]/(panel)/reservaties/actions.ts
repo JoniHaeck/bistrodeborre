@@ -28,6 +28,7 @@ const schema = z.object({
   email: z.string().trim().toLowerCase().email("Ongeldig e-mailadres.").max(200),
   telefoon: optioneel(40),
   opmerking: optioneel(1000),
+  interne_opmerking: optioneel(2000),
   menu: vinkje,
   negeer_capaciteit: vinkje,
   stuur_bevestiging: vinkje,
@@ -92,6 +93,11 @@ export async function maakReservatie(slug: string, formData: FormData): Promise<
     console.error("Manuele reservatie mislukt", error);
     return { fout: "Opslaan mislukt. Probeer opnieuw." };
   }
+  if (input.interne_opmerking) {
+    const { error: notitieFout } = await db.from("reservations").update({ interne_opmerking: input.interne_opmerking })
+      .eq("restaurant_id", restaurant.id).eq("id", data.id);
+    if (notitieFout) console.error("Interne opmerking opslaan mislukt", notitieFout);
+  }
 
   if (input.stuur_bevestiging) after(() => stuurNieuweReservatieMails(data));
   revalidatePath(`/app/${slug}`, "layout");
@@ -128,6 +134,7 @@ export async function bewerkReservatie(slug: string, id: string, formData: FormD
       email: input.email,
       telefoon: input.telefoon,
       opmerking: input.opmerking,
+      interne_opmerking: input.interne_opmerking,
       menu: input.menu,
       shift_template_id: shiftId,
     })

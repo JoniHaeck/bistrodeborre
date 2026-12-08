@@ -181,6 +181,17 @@ describe("create_reservation", () => {
     expect(n).toBe(0);
   });
 
+  it("logt een interne opmerking niet en lekt ze niet in latere logdetails", async () => {
+    const r = (await maak(A, null, 1, 100)).rows[0];
+    await db.query("update reservations set interne_opmerking = 'Vaste klant' where id = $1", [r.id]);
+    const [{ n }] = await rijen<{ n: number }>("select count(*)::int as n from reservation_logs where reservation_id = $1 and actie = 'gewijzigd'", [r.id]);
+    expect(n).toBe(0);
+    await db.query("update reservations set aantal_personen = 2 where id = $1", [r.id]);
+    const [log] = await rijen<{ details: Record<string, unknown> }>("select details from reservation_logs where reservation_id = $1 and actie = 'gewijzigd'", [r.id]);
+    expect(log.details.aantal_personen).toBe(2);
+    expect(log.details).not.toHaveProperty("interne_opmerking");
+  });
+
   it("annuleert via de token, maar niet twee keer", async () => {
     const r = (await maak(A, null, 1, 100)).rows[0];
     const [g] = await rijen<{ status: string }>("select * from cancel_reservation($1)", [r.cancel_token]);
