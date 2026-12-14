@@ -128,7 +128,8 @@ export default async function InstellingenPage({ params }: PageProps<"/app/[slug
           <>
             <EmbedCode titel="Widget op de pagina" uitleg="Toont het reservatieformulier rechtstreeks op je website." code={embed.inline} />
             <EmbedCode titel="Knop met popup" uitleg="Toont een knop die het reservatieformulier in een popup opent." code={embed.popup} />
-            <p className="text-xs text-neutral-600">De knopkleur en de naam in de popup staan in de code. Kopieer de popupcode opnieuw nadat je die instellingen wijzigt.</p>
+            <EmbedCode titel="Zwevende knop rechtsonder" uitleg="Zet de knop vast rechtsonder in beeld, op elke pagina waar je de code plaatst. Ideaal in de footer of een sitebrede scriptinstelling." code={embed.zwevend} />
+            <p className="text-xs text-neutral-600">De knopkleur en de naam in de popup staan in de code. Kopieer de popupcode of de code van de zwevende knop opnieuw nadat je die instellingen wijzigt.</p>
           </>
         ) : <p role="alert" className="text-sm text-red-800">{embed.fout} Contacteer de platformbeheerder.</p>}
       </section>

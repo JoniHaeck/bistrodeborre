@@ -8,6 +8,7 @@ describe("Embedcodes per restaurant", () => {
       ok: true,
       inline: '<script src="https://www.tafelvrij.be/embed.js" data-restaurant="bistro-de-borre"></script>',
       popup: '<script src="https://www.tafelvrij.be/embed.js" data-restaurant="bistro-de-borre" data-modus="popup" data-naam="Bistro &quot;De Borre&quot; &amp; Co" data-kleur="#8b8a69" data-knop-tekst="Reserveer een tafel"></script>',
+      zwevend: '<script src="https://www.tafelvrij.be/embed.js" data-restaurant="bistro-de-borre" data-modus="popup" data-naam="Bistro &quot;De Borre&quot; &amp; Co" data-kleur="#8b8a69" data-knop-tekst="Reserveer een tafel" data-positie="rechtsonder"></script>',
     });
   });
 

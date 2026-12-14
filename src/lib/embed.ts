@@ -1,5 +1,5 @@
 type EmbedResultaat =
-  | { ok: true; inline: string; popup: string }
+  | { ok: true; inline: string; popup: string; zwevend: string }
   | { ok: false; fout: string };
 
 function attribuut(waarde: string) {
@@ -32,9 +32,11 @@ export function maakEmbedcodes(
     return { ok: false, fout: "De embedcode is niet beschikbaar: de opgeslagen widgetkleur is ongeldig." };
   }
   const basis = `src="${attribuut(url.origin)}/embed.js" data-restaurant="${attribuut(restaurant.slug)}"`;
+  const popup = `${basis} data-modus="popup" data-naam="${attribuut(restaurant.naam)}" data-kleur="${kleur}" data-knop-tekst="Reserveer een tafel"`;
   return {
     ok: true,
     inline: `<script ${basis}></script>`,
-    popup: `<script ${basis} data-modus="popup" data-naam="${attribuut(restaurant.naam)}" data-kleur="${kleur}" data-knop-tekst="Reserveer een tafel"></script>`,
+    popup: `<script ${popup}></script>`,
+    zwevend: `<script ${popup} data-positie="rechtsonder"></script>`,
   };
 }

@@ -11,6 +11,7 @@
  *   data-modus="popup"            toon een knop die de widget in een popup opent
  *   data-knop-tekst="Reserveer een tafel"   tekst van die knop
  *   data-open=".mijn-knop"        gebruik eigen element(en) als knop i.p.v. de standaardknop (met data-modus="popup")
+ *   data-positie="rechtsonder"    laat de standaardknop zweven in de hoek van het scherm ("rechtsonder" of "linksonder")
  * Ook beschikbaar: window.ReservatieWidget.open() en .close() (bij meerdere widgets: de laatste).
  */
 (function () {
@@ -130,6 +131,17 @@
       "display:inline-block;padding:12px 24px;border:0;border-radius:5px;background:" + kleur +
       ";color:#000;font:600 16px/1.1 'Open Sans',system-ui,sans-serif;cursor:pointer";
     knop.addEventListener("click", open);
+    var positie = script.dataset.positie;
+    if (positie === "rechtsonder" || positie === "linksonder") {
+      // Zwevende knop: vast in de hoek, onder de popup (die een hogere z-index heeft).
+      knop.style.position = "fixed";
+      knop.style.bottom = "max(20px, env(safe-area-inset-bottom))";
+      knop.style[positie === "rechtsonder" ? "right" : "left"] = "20px";
+      knop.style.zIndex = "2147482999";
+      knop.style.boxShadow = "0 4px 16px rgba(0,0,0,.25)";
+      document.body.appendChild(knop);
+      return;
+    }
     var plek = script.dataset.target ? document.querySelector(script.dataset.target) : null;
     if (plek) plek.appendChild(knop);
     else script.parentNode.insertBefore(knop, script.nextSibling);
