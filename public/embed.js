@@ -12,6 +12,7 @@
  *   data-knop-tekst="Reserveer een tafel"   tekst van die knop
  *   data-open=".mijn-knop"        gebruik eigen element(en) als knop i.p.v. de standaardknop (met data-modus="popup")
  *   data-positie="rechtsonder"    laat de standaardknop zweven in de hoek van het scherm ("rechtsonder" of "linksonder")
+ * In popup-modus opent elke link naar "#reserveren" (bv. in het menu, ook "/#reserveren" vanaf een andere pagina) de popup.
  * Ook beschikbaar: window.ReservatieWidget.open() en .close() (bij meerdere widgets: de laatste).
  */
 (function () {
@@ -114,6 +115,22 @@
 
   sluitFn = close;
   window.ReservatieWidget = { open: open, close: close };
+
+  // Links naar #reserveren openen de popup; één keer per pagina, ook bij meerdere widgets.
+  if (!window.__reservatieWidgetAnker) {
+    window.__reservatieWidgetAnker = true;
+    var ANKER = "#reserveren";
+    document.addEventListener("click", function (e) {
+      var link = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+      if (!link || link.hash !== ANKER || link.pathname !== location.pathname || link.host !== location.host) return;
+      e.preventDefault();
+      window.ReservatieWidget.open();
+    });
+    if (location.hash === ANKER) {
+      history.replaceState(null, "", location.pathname + location.search);
+      open();
+    }
+  }
 
   var eigen = script.dataset.open ? document.querySelectorAll(script.dataset.open) : [];
   if (eigen.length) {
