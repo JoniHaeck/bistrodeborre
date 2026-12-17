@@ -19,7 +19,7 @@ export default async function NieuweReservatiePage({ params }: PageProps<"/app/[
         ← Terug naar reservaties
       </Link>
       <h1 className="text-2xl font-semibold">Reservatie toevoegen</h1>
-      <p className="text-sm text-neutral-700">Voor telefonische boekingen. De boeking wordt als &quot;telefonisch&quot; gemarkeerd.</p>
+      <p className="text-sm text-neutral-700">Voor telefonische boekingen of walk-ins. Enkel datum, uur en aantal personen zijn nodig; de rest is optioneel. De boeking wordt als &quot;telefonisch&quot; gemarkeerd.</p>
       <ActieFormulier action={maakReservatie.bind(null, slug)} className="rounded-lg border border-neutral-300 bg-white p-4">
         <ReservatieVelden w={{ datum: vandaagIn(restaurant.tijdzone) }} nieuw />
         <button type="submit" className="btn mt-4">

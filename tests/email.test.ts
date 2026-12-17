@@ -30,6 +30,15 @@ describe("afzender", () => {
 describe("mailtemplates", () => {
   const ctx = { restaurantNaam: "Bistro <de> Borre", siteUrl: "https://app.tafelvrij.be", kleur: "#123456" };
 
+  it("vangt een manuele reservatie zonder naam of e-mail op", () => {
+    const anoniem = { ...r, voornaam: "", naam: "", email: "" };
+    expect(bevestigingMail(anoniem, ctx).text).toContain("Beste gast,");
+    expect(herinneringMail({ ...anoniem, naam: "Peeters" }, ctx).text).toContain("Beste Peeters,");
+    const melding = restaurantMelding(anoniem, ctx);
+    expect(melding.subject).toContain("Nieuwe reservatie: Zonder naam,");
+    expect(melding.text).toContain("- / - / -");
+  });
+
   it("toont de naam (ge-escaped), de kleur en de footer", () => {
     const { html } = bevestigingMail(r, ctx);
     expect(html).toContain("Bistro &lt;de&gt; Borre");

@@ -49,6 +49,7 @@ export async function verwerkHerinneringenVoorRestaurant(restaurantId: string, n
     .eq("restaurant_id", restaurantId)
     .eq("status", "bevestigd")
     .is("reminder_sent_at", null)
+    .neq("email", "")
     .gte("datum", vandaagIn(tijdzone, nu))
     .lte("datum", vandaagIn(tijdzone, tot));
   if (error) throw error;
@@ -66,6 +67,7 @@ export async function verwerkHerinneringenVoorRestaurant(restaurantId: string, n
       .update({ reminder_sent_at: nu.toISOString() })
       .eq("id", r.id)
       .is("reminder_sent_at", null)
+    .neq("email", "")
       .select("id");
     if (!geclaimd?.length) continue;
 

@@ -23,9 +23,10 @@ const schema = z.object({
   datum: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Kies een datum."),
   tijdslot: z.string().regex(/^\d{2}:\d{2}/, "Kies een uur.").transform((v) => v.slice(0, 5)),
   aantal: z.coerce.number().int().min(1, "Minstens 1 persoon.").max(100),
-  voornaam: z.string().trim().min(1, "Voornaam is verplicht.").max(100),
-  naam: z.string().trim().min(1, "Naam is verplicht.").max(100),
-  email: z.string().trim().toLowerCase().email("Ongeldig e-mailadres.").max(200),
+  // Gastgegevens zijn optioneel voor beheerders; leeg wordt "" (de kolommen zijn not null).
+  voornaam: z.string().trim().max(100).default(""),
+  naam: z.string().trim().max(100).default(""),
+  email: z.union([z.literal(""), z.string().trim().toLowerCase().email("Ongeldig e-mailadres.").max(200)]).default(""),
   telefoon: optioneel(40),
   opmerking: optioneel(1000),
   interne_opmerking: optioneel(2000),
@@ -34,7 +35,10 @@ const schema = z.object({
   stuur_bevestiging: vinkje,
 });
 
-/** Geeft een foutmelding of het slot (met shift) terug. `bestaand` = de reservatie die bewerkt wordt. */
+/**
+ * Geeft een foutmelding of het slot (met shift) terug. `bestaand` = de reservatie die bewerkt wordt.
+ * Met negeer_capaciteit mag een beheerder ook buiten een shift boeken; het slot is dan null.
+ */
 async function controleerSlot(
   db: AdminDb,
   restaurant: { id: string; tijdzone: string },
@@ -43,17 +47,20 @@ async function controleerSlot(
 ) {
   const ctx = await laadDagContext(db, restaurant, input.datum);
   const slot = getSlotsVoorDatum(input.datum, ctx).find((s) => s.tijdslot === input.tijdslot);
-  if (!slot) return { fout: `Er is geen shift op ${input.datum} om ${input.tijdslot}. Kies een kwartier binnen een actieve shift.` };
+  if (!slot) {
+    if (input.negeer_capaciteit) return { slot: null };
+    return { fout: `Er is geen shift op ${input.datum} om ${input.tijdslot}. Vink "Capaciteit, sluitingen en shiften negeren" aan om toch te boeken.` };
+  }
 
   if (!input.negeer_capaciteit) {
-    if (slot.gesloten) return { fout: `Dit slot is ${slot.gesloten}. Vink "Capaciteit en sluitingen negeren" aan om toch te boeken.` };
+    if (slot.gesloten) return { fout: `Dit slot is ${slot.gesloten}. Vink "Capaciteit, sluitingen en shiften negeren" aan om toch te boeken.` };
     let bezet = ctx.bezetting[slotSleutel(input.datum, input.tijdslot)] ?? 0;
     if (bestaand && bestaand.status !== "geannuleerd" && bestaand.datum === input.datum && bestaand.tijdslot.slice(0, 5) === input.tijdslot) {
       bezet -= bestaand.aantal_personen;
     }
     if (bezet + input.aantal > slot.capaciteit) {
       return {
-        fout: `Slot volzet: ${bezet} bezet + ${input.aantal} nieuw > capaciteit ${slot.capaciteit}. Vink "Capaciteit en sluitingen negeren" aan om toch te boeken.`,
+        fout: `Slot volzet: ${bezet} bezet + ${input.aantal} nieuw > capaciteit ${slot.capaciteit}. Vink "Capaciteit, sluitingen en shiften negeren" aan om toch te boeken.`,
       };
     }
   }
@@ -84,8 +91,8 @@ export async function maakReservatie(slug: string, formData: FormData): Promise<
     p_telefoon: input.telefoon as string,
     p_opmerking: input.opmerking as string,
     p_menu: input.menu,
-    p_shift_template_id: controle.slot!.shiftId,
-    p_capaciteit: input.negeer_capaciteit ? 1000 : controle.slot!.capaciteit,
+    p_shift_template_id: controle.slot?.shiftId as string,
+    p_capaciteit: input.negeer_capaciteit || !controle.slot ? 1000 : controle.slot.capaciteit,
     p_bron: "telefonisch",
   });
   if (error) {
@@ -120,7 +127,7 @@ export async function bewerkReservatie(slug: string, id: string, formData: FormD
   if (verplaatst) {
     const controle = await controleerSlot(db, restaurant, input, huidig);
     if ("fout" in controle) return { fout: controle.fout };
-    shiftId = controle.slot!.shiftId;
+    shiftId = controle.slot?.shiftId ?? null;
   }
 
   const { error } = await db
@@ -155,7 +162,8 @@ export async function zetStatus(slug: string, id: string, status: Status): Promi
   const { data: huidig } = await db.from("reservations").select("*").eq("restaurant_id", restaurant.id).eq("id", id).maybeSingle();
   if (!huidig) return { fout: "Reservatie niet gevonden." };
 
-  if (huidig.status === "geannuleerd" && status !== "geannuleerd") {
+  // Een reservatie buiten een shift is door een beheerder bewust geforceerd; die controleren we niet opnieuw.
+  if (huidig.status === "geannuleerd" && status !== "geannuleerd" && huidig.shift_template_id) {
     const controle = await controleerSlot(
       db,
       restaurant,
@@ -177,6 +185,7 @@ export async function stuurHerinneringAdmin(slug: string, id: string): Promise<A
   const { data: r } = await db.from("reservations").select("*").eq("restaurant_id", restaurant.id).eq("id", id).maybeSingle();
   if (!r) return { fout: "Reservatie niet gevonden." };
   if (r.status === "geannuleerd") return { fout: "Geannuleerde reservaties krijgen geen herinnering." };
+  if (!r.email) return { fout: "Deze reservatie heeft geen e-mailadres." };
   const ok = await stuurHerinnering(r);
   revalidatePath(`/app/${slug}`, "layout");
   return ok ? { ok: `Herinnering verstuurd naar ${r.email}.` } : { fout: "Versturen mislukt, zie het logboek." };

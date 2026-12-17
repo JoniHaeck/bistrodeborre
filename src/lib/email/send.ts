@@ -69,6 +69,7 @@ async function verstuur(
   mail: { subject: string; html: string; text: string },
   antwoordAan: string | null,
 ): Promise<boolean> {
+  if (!aan) return false; // reservatie zonder e-mailadres (manueel toegevoegd)
   let fout: string | null = null;
   try {
     if (!process.env.RESEND_API_KEY) throw new Error("RESEND_API_KEY ontbreekt");
@@ -102,7 +103,7 @@ export async function stuurNieuweReservatieMails(r: ReservatieRij) {
   const { ctx, notificatieEmail } = await laadMailInstellingen(r.restaurant_id);
   await Promise.all([
     verstuur("bevestiging", r, r.email, ctx, bevestigingMail(r, ctx), ctx.antwoordAan ?? null),
-    notificatieEmail ? verstuur("melding", r, notificatieEmail, ctx, restaurantMelding(r, ctx), r.email) : null,
+    notificatieEmail ? verstuur("melding", r, notificatieEmail, ctx, restaurantMelding(r, ctx), r.email || null) : null,
   ]);
 }
 

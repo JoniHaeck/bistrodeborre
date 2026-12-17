@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { formatDatum, formatTijdstip } from "@/lib/format";
+import { formatDatum, formatTijdstip, gastNaam } from "@/lib/format";
 
 type Melding = {
   id: string;
@@ -92,7 +92,7 @@ export function NotificatieBel({
         if (instellingen.current.browserMelding && Notification.permission === "granted") {
           const r = melding.reservations;
           new Notification(TYPE_LABEL[melding.type], {
-            body: r ? `${r.voornaam} ${r.naam}, ${r.aantal_personen} p. op ${formatDatum(r.datum)} om ${r.tijdslot.slice(0, 5)}` : "",
+            body: r ? `${gastNaam(r)}, ${r.aantal_personen} p. op ${formatDatum(r.datum)} om ${r.tijdslot.slice(0, 5)}` : "",
           });
         }
         router.refresh();
@@ -184,7 +184,7 @@ export function NotificatieBel({
                       setOpen(false);
                     }}
                   >
-                    {m.reservations.voornaam} {m.reservations.naam}, {m.reservations.aantal_personen} p. op{" "}
+                    {gastNaam(m.reservations)}, {m.reservations.aantal_personen} p. op{" "}
                     {formatDatum(m.reservations.datum)} {m.reservations.tijdslot.slice(0, 5)}
                   </Link>
                 ) : (

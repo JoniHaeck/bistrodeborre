@@ -162,6 +162,14 @@ describe("create_reservation", () => {
     await expect(maak("99999999-9999-4999-8999-999999999999", null, 1, 100)).rejects.toThrow(/restaurant niet gevonden/);
   });
 
+  it("aanvaardt een manuele reservatie buiten een shift en zonder gastgegevens", async () => {
+    const { rows } = await db.query<{ shift_template_id: string | null; email: string }>(
+      "select * from create_reservation($1, $2, '23:30', 2, '', '', '', null, null, false, null, 1000, 'telefonisch')",
+      [A, dag],
+    );
+    expect(rows[0]).toMatchObject({ shift_template_id: null, email: "" });
+  });
+
   it("is idempotent met een externe_id", async () => {
     const een = (await maak(A, shiftA, 1, 8, { bron: "google", externe: "g-1" })).rows[0];
     const twee = (await maak(A, shiftA, 1, 8, { bron: "google", externe: "g-1" })).rows[0];

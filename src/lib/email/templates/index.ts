@@ -1,4 +1,4 @@
-import { formatDatum } from "@/lib/format";
+import { formatDatum, gastNaam } from "@/lib/format";
 import { PRODUCT_NAAM } from "@/lib/product";
 
 export type MailReservatie = {
@@ -60,7 +60,7 @@ ${rij("Datum", formatDatum(r.datum, true))}
 ${rij("Uur", uur(r.tijdslot))}
 ${rij("Aantal personen", String(r.aantal_personen))}
 ${rij("Menu", r.menu ? "Ja, de hele tafel neemt het menu" : "Nee")}
-${metContact ? rij("Naam", `${r.voornaam} ${r.naam}`) + rij("E-mail", r.email) + rij("Telefoon", r.telefoon ?? "-") : ""}
+${metContact ? rij("Naam", gastNaam(r, "-")) + rij("E-mail", r.email || "-") + rij("Telefoon", r.telefoon ?? "-") : ""}
 ${r.opmerking ? rij("Opmerking", r.opmerking) : ""}
 </table>`;
 }
@@ -95,9 +95,9 @@ export function bevestigingMail(r: MailReservatie, c: MailContext) {
     subject: `Bevestiging van uw reservatie op ${formatDatum(r.datum)} om ${uur(r.tijdslot)}`,
     html: layout(
       c,
-      `<p>Beste ${esc(r.voornaam)} ${esc(r.naam)},</p><p>Bedankt voor uw reservatie. We verwachten u graag!</p>${details(r)}<p><a href="${esc(`${c.siteUrl}/api/gast/${r.cancel_token}/agenda`)}">Download voor uw agenda (.ics)</a></p>${annuleerBlok(r, c)}<p>Tot binnenkort!<br>${esc(c.restaurantNaam)}</p>`,
+      `<p>Beste ${esc(gastNaam(r, "gast"))},</p><p>Bedankt voor uw reservatie. We verwachten u graag!</p>${details(r)}<p><a href="${esc(`${c.siteUrl}/api/gast/${r.cancel_token}/agenda`)}">Download voor uw agenda (.ics)</a></p>${annuleerBlok(r, c)}<p>Tot binnenkort!<br>${esc(c.restaurantNaam)}</p>`,
     ),
-    text: `Beste ${r.voornaam} ${r.naam},\n\nUw reservatie is bevestigd.\n${formatDatum(r.datum, true)} om ${uur(r.tijdslot)}\n${r.aantal_personen} personen, menu: ${r.menu ? "ja" : "nee"}\n\nAgenda: ${c.siteUrl}/api/gast/${r.cancel_token}/agenda\nWijzigen of annuleren tot 24 uur vooraf: ${annuleerLink(r, c)}\n\n${c.restaurantNaam}${reviewTekst(c)}`,
+    text: `Beste ${gastNaam(r, "gast")},\n\nUw reservatie is bevestigd.\n${formatDatum(r.datum, true)} om ${uur(r.tijdslot)}\n${r.aantal_personen} personen, menu: ${r.menu ? "ja" : "nee"}\n\nAgenda: ${c.siteUrl}/api/gast/${r.cancel_token}/agenda\nWijzigen of annuleren tot 24 uur vooraf: ${annuleerLink(r, c)}\n\n${c.restaurantNaam}${reviewTekst(c)}`,
   };
 }
 
@@ -106,17 +106,17 @@ export function herinneringMail(r: MailReservatie, c: MailContext) {
     subject: `Herinnering: uw reservatie op ${formatDatum(r.datum)} om ${uur(r.tijdslot)}`,
     html: layout(
       c,
-      `<p>Beste ${esc(r.voornaam)},</p><p>Een vriendelijke herinnering aan uw reservatie:</p>${details(r)}${annuleerBlok(r, c)}`,
+      `<p>Beste ${esc(r.voornaam || gastNaam(r, "gast"))},</p><p>Een vriendelijke herinnering aan uw reservatie:</p>${details(r)}${annuleerBlok(r, c)}`,
     ),
-    text: `Beste ${r.voornaam},\n\nHerinnering aan uw reservatie.\n${formatDatum(r.datum, true)} om ${uur(r.tijdslot)}\n${r.aantal_personen} personen, menu: ${r.menu ? "ja" : "nee"}\n\nUw reservatie beheren: ${annuleerLink(r, c)}\n\n${c.restaurantNaam}${reviewTekst(c)}`,
+    text: `Beste ${r.voornaam || gastNaam(r, "gast")},\n\nHerinnering aan uw reservatie.\n${formatDatum(r.datum, true)} om ${uur(r.tijdslot)}\n${r.aantal_personen} personen, menu: ${r.menu ? "ja" : "nee"}\n\nUw reservatie beheren: ${annuleerLink(r, c)}\n\n${c.restaurantNaam}${reviewTekst(c)}`,
   };
 }
 
 export function restaurantMelding(r: MailReservatie, c: MailContext) {
   return {
-    subject: `Nieuwe reservatie: ${r.voornaam} ${r.naam}, ${r.aantal_personen} p. op ${formatDatum(r.datum)} ${uur(r.tijdslot)}${r.menu ? " (menu)" : ""}`,
+    subject: `Nieuwe reservatie: ${gastNaam(r)}, ${r.aantal_personen} p. op ${formatDatum(r.datum)} ${uur(r.tijdslot)}${r.menu ? " (menu)" : ""}`,
     html: layout(c, `<p>Er is een nieuwe reservatie binnengekomen.</p>${details(r, true)}`),
-    text: `Nieuwe reservatie\n${formatDatum(r.datum, true)} om ${uur(r.tijdslot)}\n${r.aantal_personen} personen, menu: ${r.menu ? "ja" : "nee"}\n${r.voornaam} ${r.naam} / ${r.email} / ${r.telefoon ?? "-"}\n${r.opmerking ?? ""}${reviewTekst(c)}`,
+    text: `Nieuwe reservatie\n${formatDatum(r.datum, true)} om ${uur(r.tijdslot)}\n${r.aantal_personen} personen, menu: ${r.menu ? "ja" : "nee"}\n${gastNaam(r, "-")} / ${r.email || "-"} / ${r.telefoon ?? "-"}\n${r.opmerking ?? ""}${reviewTekst(c)}`,
   };
 }
 
@@ -131,9 +131,9 @@ export function opvolgMail(r: MailReservatie, c: MailContext) {
     subject: `Bedankt voor uw bezoek aan ${c.restaurantNaam}`,
     html: layout(
       c,
-      `<p>Beste ${esc(r.voornaam)},</p><p>Bedankt dat u ${formatDatum(r.datum)} bij ons was. We hopen dat u genoten hebt!</p><p>Hoe was uw ervaring? Antwoord gerust op deze e-mail: we lezen elke reactie en leren er graag uit.</p>${reviewBlok}<p>Tot een volgende keer!<br>${esc(c.restaurantNaam)}</p>`,
+      `<p>Beste ${esc(r.voornaam || gastNaam(r, "gast"))},</p><p>Bedankt dat u ${formatDatum(r.datum)} bij ons was. We hopen dat u genoten hebt!</p><p>Hoe was uw ervaring? Antwoord gerust op deze e-mail: we lezen elke reactie en leren er graag uit.</p>${reviewBlok}<p>Tot een volgende keer!<br>${esc(c.restaurantNaam)}</p>`,
       false,
     ),
-    text: `Beste ${r.voornaam},\n\nBedankt dat u ${formatDatum(r.datum)} bij ons was. We hopen dat u genoten hebt!\n\nHoe was uw ervaring? Antwoord gerust op deze e-mail.${review ? `\n\nWas u tevreden? Schrijf een Google-review: ${review}` : ""}\n\nTot een volgende keer!\n${c.restaurantNaam}`,
+    text: `Beste ${r.voornaam || gastNaam(r, "gast")},\n\nBedankt dat u ${formatDatum(r.datum)} bij ons was. We hopen dat u genoten hebt!\n\nHoe was uw ervaring? Antwoord gerust op deze e-mail.${review ? `\n\nWas u tevreden? Schrijf een Google-review: ${review}` : ""}\n\nTot een volgende keer!\n${c.restaurantNaam}`,
   };
 }

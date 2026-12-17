@@ -4,7 +4,7 @@ import Link from "next/link";
 import { InterneOpmerkingIcoon } from "@/components/admin/InterneOpmerkingIcoon";
 import { adminContext } from "@/lib/admin/auth";
 import { STATUSSEN, STATUS_LABEL, type Status } from "@/lib/admin/data";
-import { formatDatum } from "@/lib/format";
+import { formatDatum, gastNaam } from "@/lib/format";
 import { vandaagIn } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Reservaties" };
@@ -130,7 +130,7 @@ export default async function ReservatiesPage({ params, searchParams }: { params
                 <td className="px-3 py-2 tabular-nums">{r.tijdslot.slice(0, 5)}</td>
                 <td className="px-3 py-2">
                   <Link href={`${basis}/reservaties/${r.id}`} className="underline">
-                    {r.voornaam} {r.naam}
+                    {gastNaam(r)}
                   </Link>
                   <InterneOpmerkingIcoon tekst={r.interne_opmerking} />
                 </td>

@@ -32,15 +32,15 @@ export function ReservatieVelden({ w = {}, nieuw = false }: { w?: Waarden; nieuw
       </label>
       <label className="lbl">
         Voornaam
-        <input name="voornaam" defaultValue={w.voornaam} required autoComplete="off" className="veld" />
+        <input name="voornaam" defaultValue={w.voornaam} autoComplete="off" className="veld" />
       </label>
       <label className="lbl">
         Naam
-        <input name="naam" defaultValue={w.naam} required autoComplete="off" className="veld" />
+        <input name="naam" defaultValue={w.naam} autoComplete="off" className="veld" />
       </label>
       <label className="lbl">
-        E-mail
-        <input type="email" name="email" defaultValue={w.email} required autoComplete="off" className="veld" />
+        E-mail <span className="font-normal text-neutral-600">(zonder adres krijgt de gast geen mails)</span>
+        <input type="email" name="email" defaultValue={w.email} autoComplete="off" className="veld" />
       </label>
       <label className="lbl">
         Telefoon
@@ -57,7 +57,7 @@ export function ReservatieVelden({ w = {}, nieuw = false }: { w?: Waarden; nieuw
       <div className="space-y-1 text-sm sm:col-span-2">
         <label className="flex items-center gap-2">
           <input type="checkbox" name="negeer_capaciteit" className="h-4 w-4" />
-          Capaciteit en sluitingen negeren
+          Capaciteit, sluitingen en shiften negeren <span className="font-normal text-neutral-600">(ook buiten een shift boeken)</span>
         </label>
         {nieuw && (
           <label className="flex items-center gap-2">

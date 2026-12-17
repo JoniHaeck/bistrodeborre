@@ -1,3 +1,8 @@
+/** Naam van de gast; beheerders kunnen een reservatie zonder naam toevoegen. */
+export function gastNaam(r: { voornaam: string; naam: string }, zonder = "Zonder naam"): string {
+  return `${r.voornaam} ${r.naam}`.trim() || zonder;
+}
+
 /** "2026-10-23" -> "vrijdag 23 oktober" (tijdzone-onafhankelijk). */
 export function formatDatum(datum: string, metJaar = false): string {
   const [j, m, d] = datum.split("-").map(Number);

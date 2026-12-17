@@ -49,6 +49,7 @@ export async function verwerkOpvolgmailsVoorRestaurant(restaurantId: string, nu:
     .eq("restaurant_id", restaurantId)
     .eq("status", "aangekomen")
     .is("opvolgmail_sent_at", null)
+    .neq("email", "")
     .eq("datum", voegDagenToe(vandaagIn(tijdzone, nu), -1));
   if (error) throw error;
 

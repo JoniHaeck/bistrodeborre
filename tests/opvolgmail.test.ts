@@ -24,6 +24,7 @@ vi.mock("@/lib/supabase/service", () => ({
           return q;
         },
         is: (kolom: string, waarde: unknown) => { if (!update) mocks.filters.push(["is", kolom, waarde]); return q; },
+        neq: (kolom: string, waarde: unknown) => { mocks.filters.push(["neq", kolom, waarde]); return q; },
         then: (resolve: (v: unknown) => void) => {
           if (update?.opvolgmail_sent_at === null) { mocks.resets.push(id); return resolve({ error: null }); }
           if (update) { mocks.claims.push(id); return resolve({ data: [{ id }], error: null }); }
@@ -56,6 +57,7 @@ describe("opvolgmail na het bezoek", () => {
       ["eq", "status", "aangekomen"],
       ["is", "opvolgmail_sent_at", null],
       ["eq", "datum", "2026-12-08"],
+      ["neq", "email", ""],
     ]));
     expect(mocks.claims).toEqual(["r1", "r2"]);
   });

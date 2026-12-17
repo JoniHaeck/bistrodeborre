@@ -6,7 +6,7 @@ import { ActieFormulier } from "@/components/admin/ActieFormulier";
 import { ReservatieVelden } from "@/components/admin/ReservatieVelden";
 import { adminContext } from "@/lib/admin/auth";
 import { LOG_LABEL, STATUSSEN, STATUS_LABEL } from "@/lib/admin/data";
-import { formatDatum, formatTijdstip } from "@/lib/format";
+import { formatDatum, formatTijdstip, gastNaam } from "@/lib/format";
 import { bewerkReservatie, stuurHerinneringAdmin, zetStatus } from "../actions";
 
 export const metadata: Metadata = { title: "Reservatie" };
@@ -29,7 +29,7 @@ export default async function ReservatiePage({ params }: PageProps<"/app/[slug]/
       </Link>
       <div>
         <h1 className="text-2xl font-semibold">
-          {r.voornaam} {r.naam}
+          {gastNaam(r)}
         </h1>
         <p className="text-neutral-700">
           {formatDatum(r.datum, true)} om {r.tijdslot.slice(0, 5)} · {r.aantal_personen} personen · menu: {r.menu ? "ja" : "nee"} ·{" "}

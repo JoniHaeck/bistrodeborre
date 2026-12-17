@@ -5,7 +5,7 @@ import { Bezetting } from "@/components/admin/Bezetting";
 import { adminContext } from "@/lib/admin/auth";
 import { laadDagContext } from "@/lib/admin/data";
 import { getSlotsVoorDatum, voegDagenToe } from "@/lib/availability";
-import { formatDatum, formatTijdstip } from "@/lib/format";
+import { formatDatum, formatTijdstip, gastNaam } from "@/lib/format";
 import { vandaagIn } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -118,7 +118,7 @@ export default async function DashboardPage({ params }: PageProps<"/app/[slug]/d
                     <>
                       {": "}
                       <Link href={`${basis}/reservaties/${m.reservation_id}`} className="underline">
-                        {r.voornaam} {r.naam}, {r.aantal_personen} p. op {formatDatum(r.datum)} {r.tijdslot.slice(0, 5)}
+                        {gastNaam(r)}, {r.aantal_personen} p. op {formatDatum(r.datum)} {r.tijdslot.slice(0, 5)}
                       </Link>
                     </>
                   )}
